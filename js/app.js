@@ -176,6 +176,34 @@
     return '<button type="button" class="check-btn' + (done ? ' done' : '') + '" data-action="' + (done ? 'uncheck' : 'check') + '" data-id="' + item.id + '" aria-label="علامة الشراء">' +
       '<svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg></button>';
   }
+  var CAT_META = {
+    'العناية والجمال': { icon: '<path d="M7.5 4.2 11 3v5H7.5z"/><path d="M6.5 8h5.5v2.5H6.5z"/><path d="M6 10.5h6.5V20a1 1 0 0 1-1 1h-4.5a1 1 0 0 1-1-1z"/><circle cx="17.2" cy="14.5" r="4.3"/><circle cx="17.2" cy="14.5" r="1.9"/>' },
+    'الملابس': { icon: '<path d="M9.2 3.2c.5 1.5 1.5 2.3 2.8 2.3s2.3-.8 2.8-2.3l1.3 5.3c1.8 2.4 2.9 5.5 3.2 9H4.7c.3-3.5 1.4-6.6 3.2-9z"/><path d="M7.9 12.3h8.2"/>' },
+    'الأكل والخروجات': { icon: '<path d="M6 3v6"/><path d="M3.8 3v3.4a2.2 2.2 0 0 0 4.4 0V3"/><path d="M6 9v12"/><path d="M12.5 11h6v3.6a3.4 3.4 0 0 1-3.4 3.4h-.2a3.4 3.4 0 0 1-3.4-3.4z" transform="translate(1.5 0)"/><path d="M20.5 12h.9a1.9 1.9 0 0 1 0 3.8h-.9"/><path d="M15.6 7.6c0-1 .9-1.3.9-2.4M18.4 7.6c0-1 .9-1.3.9-2.4"/>' },
+    'المواصلات': { icon: '<rect x="4" y="3.5" width="16" height="13.5" rx="2.6"/><path d="M4 11h16"/><circle cx="8" cy="19.6" r="1.7"/><circle cx="16" cy="19.6" r="1.7"/><path d="M7.6 7.4h.01M16.4 7.4h.01"/><path d="M9.7 19.6h4.6"/>' },
+    'ادخار': { icon: '<path d="M4.8 13.2a6.7 6.7 0 0 1 13.4 0c0 3.5-3 6.1-6.7 6.1S4.8 16.7 4.8 13.2z"/><circle cx="15.8" cy="12.2" r=".7" fill="currentColor" stroke="none"/><path d="M5.2 11.4 2.6 10.6l.9 2.8"/><path d="M8.8 19.2v1.6M14.6 19.2v1.6"/><circle cx="11.5" cy="4.9" r="2.3"/><path d="M11.5 3.6v2.6"/>' },
+    'أخرى': { icon: '<path d="M12 20s-6.5-4-6.5-9.3A3.7 3.7 0 0 1 12 8a3.7 3.7 0 0 1 6.5 2.7C18.5 16 12 20 12 20z"/>' }
+  };
+  function catMeta(c) {
+    return CAT_META[c.name] || { icon: '<path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8" cy="8" r="1.6"/>' };
+  }
+  function catIconHtml(c) {
+    var m = catMeta(c);
+    return '<span class="cat-ico" style="color:' + c.color + ';background:color-mix(in srgb, ' + c.color + ' 15%, #fff);border-color:color-mix(in srgb, ' + c.color + ' 38%, #fff)"><svg viewBox="0 0 24 24">' + m.icon + '</svg><svg class="cat-spark" viewBox="0 0 24 24"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></span>';
+  }
+  function catCardHtml(c, withActions) {
+    var tintBtn = 'style="color:' + c.color + ';background:color-mix(in srgb, ' + c.color + ' 13%, #fff)"';
+    return '<div class="cat-card" style="background:color-mix(in srgb, ' + c.color + ' 8%, #fff);border-color:color-mix(in srgb, ' + c.color + ' 26%, #fff)">' +
+      '<div class="cat-top">' + catIconHtml(c) +
+      '<div class="cat-main"><div class="cat-name">' + esc(c.name) + '</div><div class="cat-amtline">' + money(c.alloc) + ' درهم · ' + c.allocPct + '%</div></div>' +
+      (withActions
+        ? '<button type="button" class="icon-btn" ' + tintBtn + ' data-action="edit-cat" data-id="' + c.id + '" aria-label="تعديل"><svg viewBox="0 0 24 24"><path d="M3 17.3V21h3.7L17.9 9.8l-3.7-3.7L3 17.3zM20.7 7l-3.7-3.7a1 1 0 0 0-1.4 0l-1.9 1.9 3.7 3.7 1.9-1.9a1 1 0 0 0 0-1.4z"/></svg></button>' +
+          '<button type="button" class="icon-btn danger" data-action="del-cat" data-id="' + c.id + '" aria-label="حذف"><svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9z"/></svg></button>'
+        : '') +
+      '</div>' +
+      '<div class="cat-bar" style="background:color-mix(in srgb, ' + c.color + ' 18%, #fff)"><div style="width:' + c.spentPct + '%;background:' + c.color + '"></div></div>' +
+      '<div class="cat-sub"><span>تصرف ' + moneyDh(c.spent) + '</span><span class="rem-pill' + (c.remaining < 0 ? ' neg' : '') + '" style="background:color-mix(in srgb, ' + c.color + ' 14%, #fff)">متبقي ' + moneyDh(c.remaining) + '</span></div></div>';
+  }
   function itemRowHtml(item, withActions) {
     var bought = item.status === 'bought';
     var meta = '<span style="color:' + catColor(item.catId) + '">●</span> ' + esc(catName(item.catId)) +
@@ -239,12 +267,7 @@
       '</div>' +
 
       (cats.length
-        ? '<div class="card"><h3>احتياجاتك</h3>' + cats.map(function (c) {
-            return '<div class="cat-row"><div class="cat-head"><span class="dot" style="background:' + c.color + '"></span>' +
-              '<span class="cat-name">' + esc(c.name) + '</span><span class="cat-amount">' + money(c.remaining) + ' <small>متبقي</small></span></div>' +
-              '<div class="cat-bar"><div style="width:' + c.spentPct + '%;background:' + c.color + '"></div></div>' +
-              '<div class="cat-sub"><span>مخصص ' + moneyDh(c.alloc) + '</span><span>تصرف ' + moneyDh(c.spent) + '</span></div></div>';
-          }).join('') + '</div>'
+        ? '<div class="section-title">احتياجاتك</div>' + cats.map(function (c) { return catCardHtml(c, false); }).join('')
         : '<div class="card"><h3>احتياجاتك</h3><p class="sub" style="margin:0">مازال ما قسمتيش الراتب. دخلي لقسم تقسيم الراتب وخصصي مبلغ لكل احتياج.</p></div>');
   }
 
@@ -259,6 +282,13 @@
     }).join('');
 
     el.innerHTML =
+      '<div class="split-head"><svg class="split-leaf" viewBox="0 0 80 60" aria-hidden="true"><path d="M8 54C14 34 28 18 52 8" fill="none" stroke="#B9CFA8" stroke-width="2"/><path d="M20 40c-6-1-10-5-11-11 6 1 10 5 11 11zM32 28c-6-1-10-5-11-11 6 1 10 5 11 11zM44 18c-6-1-10-5-11-11 6 1 10 5 11 11z" fill="#CBE0B8"/><path d="M14 48c4-4 9-5 14-3-3 5-8 6-14 3zM26 36c4-4 9-5 14-3-3 5-8 6-14 3z" fill="#DDEBCB"/></svg>' +
+      '<h2>تقسيم الراتب على الاحتياجات</h2>' +
+      '<p>المخصص هو خطة، ماشي صرف. الصرف كيتحسب غير ملي كتعلّمي بصح على شي شراء.</p>' +
+      '<div class="sum-pills"><span class="sum-pill">المخصص: ' + moneyDh(t.allocSum) + '</span>' +
+      '<span class="sum-pill gold"><svg viewBox="0 0 24 24"><circle cx="9" cy="14" r="6"/><path d="M14.5 5.6a6 6 0 0 1 3.9 6.4"/></svg>غير مخصص: ' + moneyDh(t.unallocated) + '</span></div>' +
+      (stack ? '<div class="stackbar" style="margin-top:12px">' + stack + '</div>' : '') + '</div>' +
+
       '<div class="card"><h3>راتب هاد الشهر</h3>' +
       '<div class="two-col">' +
       '<label class="field"><span>الراتب (درهم)</span><input type="tel" inputmode="decimal" id="salaryInput" placeholder="مثال: 3000" value="' + (state.salary || '') + '"></label>' +
@@ -266,20 +296,8 @@
       '</div><div class="form-error" id="salaryError"></div>' +
       '<button type="button" class="btn" data-action="save-salary">حفظ الراتب</button></div>' +
 
-      '<div class="card"><h3>تقسيم الراتب على الاحتياجات</h3>' +
-      '<p class="sub">المخصص هو خطة، ماشي صرف. الصرف كيتحسب غير ملي كتعلّمي بصح على شي شراء.</p>' +
-      (stack ? '<div class="stackbar">' + stack + '</div>' : '') +
-      '<div class="cat-sub" style="margin-bottom:6px"><span>المخصص ' + moneyDh(t.allocSum) + '</span><span class="' + (t.unallocated < 0 ? 'neg' : '') + '">غير مخصص ' + moneyDh(t.unallocated) + '</span></div>' +
-      cs.map(function (c) {
-        return '<div class="cat-row"><div class="cat-head"><span class="dot" style="background:' + c.color + '"></span>' +
-          '<span class="cat-name">' + esc(c.name) + '</span>' +
-          '<span class="cat-amount">' + money(c.alloc) + ' <small>درهم · ' + c.allocPct + '%</small></span>' +
-          '<button type="button" class="icon-btn" data-action="edit-cat" data-id="' + c.id + '" aria-label="تعديل"><svg viewBox="0 0 24 24"><path d="M3 17.3V21h3.7L17.9 9.8l-3.7-3.7L3 17.3zM20.7 7l-3.7-3.7a1 1 0 0 0-1.4 0l-1.9 1.9 3.7 3.7 1.9-1.9a1 1 0 0 0 0-1.4z"/></svg></button>' +
-          '<button type="button" class="icon-btn danger" data-action="del-cat" data-id="' + c.id + '" aria-label="حذف"><svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9z"/></svg></button></div>' +
-          '<div class="cat-bar"><div style="width:' + c.spentPct + '%;background:' + c.color + '"></div></div>' +
-          '<div class="cat-sub"><span>تصرف ' + moneyDh(c.spent) + '</span><span class="' + (c.remaining < 0 ? 'neg' : '') + '">متبقي ' + moneyDh(c.remaining) + '</span></div></div>';
-      }).join('') +
-      '<button type="button" class="btn secondary" data-action="add-cat" style="margin-top:12px">زيدي احتياج</button></div>' +
+      cs.map(function (c) { return catCardHtml(c, true); }).join('') +
+      '<button type="button" class="btn secondary" data-action="add-cat" style="margin-top:2px">زيدي احتياج</button>' +
 
       (t.overAllocated ? '<div class="warn">المخصص فات الراتب بـ ' + moneyDh(-t.unallocated) + '. نقصي من شي احتياج باش يتوازن التقسيم.</div>' : '');
   }
