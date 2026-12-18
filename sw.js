@@ -1,4 +1,4 @@
-const CACHE = 'ratibi-preview-v3';
+const CACHE = 'ratibi-preview-v4';
 const ASSETS = ['./', 'index.html', 'css/style.css', 'js/config.js', 'js/calc.js', 'js/app.js',
   'manifest.json', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (e) => {
